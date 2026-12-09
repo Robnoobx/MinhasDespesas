@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.minhasdespesas.app.BuildConfig
 import com.minhasdespesas.app.domain.usecase.ColumnMapping
 import com.minhasdespesas.app.domain.usecase.ParsedSpreadsheet
 import com.minhasdespesas.app.ui.viewmodel.AjustesViewModel
@@ -311,6 +312,34 @@ fun AjustesScreen(viewModel: AjustesViewModel) {
                     categories = state.categories,
                     onAddClick = { showAddCategoryDialog = true }
                 )
+            }
+
+            // Versão do Sistema
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Versão do Sistema",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
             }
         }
     }
