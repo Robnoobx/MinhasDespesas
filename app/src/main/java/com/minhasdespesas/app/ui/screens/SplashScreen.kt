@@ -58,8 +58,8 @@ fun SplashScreen(
             modifier = Modifier.fillMaxSize()
         )
 
-        val trackWidth = maxWidth * 0.63f
-        val topOffset = maxHeight * 0.848f
+        val trackWidth = maxWidth * 0.65f
+        val topOffset = maxHeight * 0.844f
 
         SplashLoadingBar(
             progress = animatedProgress,
@@ -79,7 +79,7 @@ fun SplashLoadingBar(
     val clamped = progress.coerceIn(0f, 1f)
     Box(
         modifier = modifier
-            .height(7.dp)
+            .height(12.dp)
             .clip(CircleShape)
             .background(Color(0xFF1A3A4A).copy(alpha = 0.85f))
             .border(width = 1.dp, color = Color(0xFF2A5C6B).copy(alpha = 0.85f), shape = CircleShape)
