@@ -52,6 +52,7 @@ fun SplashScreen(
         val trackWidth = maxWidth * 0.63f
         val trackHeight = maxHeight * 0.015f
         val topOffset = maxHeight * 0.848f
+        val shadowElevation = maxHeight * 0.01f
 
         Box(
             modifier = Modifier
@@ -66,7 +67,7 @@ fun SplashScreen(
                     .fillMaxHeight()
                     .fillMaxWidth(progress.value)
                     .shadow(
-                        elevation = maxHeight * 0.01f,
+                        elevation = shadowElevation,
                         shape = RoundedCornerShape(50),
                         ambientColor = Color(0xFF00E676),
                         spotColor = Color(0xFF00E676)
