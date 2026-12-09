@@ -34,21 +34,23 @@ import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,7 +83,7 @@ import com.minhasdespesas.app.util.formatDateBr
 import com.minhasdespesas.app.util.parseBigDecimalInput
 import java.math.BigDecimal
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ResumoScreen(
     viewModel: ResumoViewModel,
@@ -113,27 +116,48 @@ fun ResumoScreen(
     }
 
     Scaffold(
-        floatingActionButton = {
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                SmallFloatingActionButton(
-                    onClick = { showAddIncomeDialog = true },
-                    containerColor = semantic.incomeGreenContainer,
-                    contentColor = semantic.incomeGreen
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Nova Receita")
-                }
-                FloatingActionButton(onClick = onNavigateToNovaDespesa) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "Minhas Despesas",
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                actions = {
+                    FilledTonalButton(
+                        onClick = { showAddIncomeDialog = true },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF00C853).copy(alpha = 0.16f),
+                            contentColor = Color(0xFF00A844)
+                        ),
+                        modifier = Modifier.padding(end = 12.dp)
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Despesa")
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Adicionar Receita",
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Receitas",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
+                }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onNavigateToNovaDespesa) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Despesa")
                 }
             }
         }
@@ -232,20 +256,11 @@ fun ResumoScreen(
                         )
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Receitas do Mês",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                TextButton(onClick = { showAddIncomeDialog = true }) {
-                                    Text("+ Receita")
-                                }
-                            }
+                            Text(
+                                text = "Receitas do Mês",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
                             state.incomes.forEach { inc ->
                                 Row(
                                     modifier = Modifier
@@ -300,21 +315,12 @@ fun ResumoScreen(
                 }
             }
 
-            // Centros de Custo Dinâmicos (com Long Press para excluir e botão "Gerenciar Centros de Custo")
+            // Centros de Custo Dinâmicos (apenas centros cadastrados; tocar no selecionado desmarca para exibir todos)
             item {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    item {
-                        DynamicCategoryTab(
-                            label = "Todas",
-                            colorHex = null,
-                            selected = state.selectedCategoryId == null,
-                            onClick = { viewModel.setCategoryFilter(null) },
-                            onLongClick = {}
-                        )
-                    }
                     items(state.categories, key = { it.id }) { cat ->
                         DynamicCategoryTab(
                             label = cat.name,
@@ -366,14 +372,11 @@ fun ResumoScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "Nenhuma conta encontrada para este filtro.",
+                                text = "Nenhuma conta encontrada para este filtro.\nToque no botão \"+ Despesa\" abaixo para cadastrar.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedButton(onClick = onNavigateToNovaDespesa) {
-                                Text("Adicionar Despesa")
-                            }
                         }
                     }
                 }
