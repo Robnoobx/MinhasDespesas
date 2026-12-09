@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minhas Despesas — App Funcional</title>
+  <title>Minhas Despesas — Controle Financeiro Pessoal</title>
   <style>
     :root {
       --bg: #f7f8fa;
@@ -503,7 +503,7 @@
 <body>
 
   <div class="toolbar">
-    <span><strong>Minhas Despesas</strong> — Fluxo Unificado (3 Abas + Cartão Integrado)</span>
+    <span><strong>Minhas Despesas</strong> — Controle Financeiro Pessoal</span>
     <button onclick="replaySplash()">Ver Splash Screen</button>
     <button onclick="toggleTheme()">Alternar Tema Claro / Escuro</button>
     <button onclick="resetDemoData()">Restaurar Dados Exemplo</button>
@@ -548,7 +548,7 @@
     </div>
 
     <div id="splash-overlay" class="splash-overlay" onclick="hideSplash()" title="Clique para entrar">
-      <img src="splash.jpg" alt="minhas DESPESAS & CENTROS DE CUSTO" />
+      <img src="splash.jpg" alt="Minhas Despesas — Controle Financeiro Pessoal" />
       <div class="splash-progress-track">
         <div id="splash-progress-fill" class="splash-progress-fill"></div>
       </div>
@@ -1141,7 +1141,7 @@
           <input id="e-desc" placeholder="Ex: Internet Fibra" />
           <label>Valor (R$)</label>
           <input id="e-valor" type="number" step="0.01" placeholder="150.00" />
-          <label>Dia do Vencimento (1-31)</label>
+          <label>Dia do Vencimento (1 a 31)</label>
           <input id="e-dia" type="number" value="10" min="1" max="31" />
           <label>Recorrência</label>
           <select id="e-rec" onchange="document.getElementById('e-parc-box').style.display = this.value==='PARCELADA' ? 'block' : 'none'">
@@ -1168,7 +1168,7 @@
             <div><label>Valor Total (R$)</label><input id="cc-valor" type="number" step="0.01" placeholder="1500.00" oninput="updateCardPreview()" /></div>
             <div><label>Dia Venc.</label><input id="cc-dia" type="number" value="10" min="1" max="31" /></div>
           </div>
-          <label>Parcelas (<span id="cc-parc-label">1x</span> de 1x até 48x)</label>
+          <label>Parcelas (<span id="cc-parc-label">1x</span> — de 1x até 48x)</label>
           <input id="cc-parc" type="range" min="1" max="48" value="1" oninput="updateCardPreview()" />
           <div id="cc-preview" style="font-size:13px;font-weight:800;color:var(--primary)">1x de R$ 0,00</div>
         </div>

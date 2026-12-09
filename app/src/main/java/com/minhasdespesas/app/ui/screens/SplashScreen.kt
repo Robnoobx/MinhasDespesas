@@ -44,7 +44,7 @@ fun SplashScreen(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(id = R.drawable.splash_screen_bg),
-            contentDescription = "minhas DESPESAS & CENTROS DE CUSTO",
+            contentDescription = "Minhas Despesas — Controle Financeiro Pessoal",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
