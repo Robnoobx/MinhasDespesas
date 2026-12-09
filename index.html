@@ -1497,6 +1497,12 @@
       splashTimer = setTimeout(hideSplash, 2400);
     }
 
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        replaySplash();
+      }
+    });
+
     if (state.dark) document.body.classList.add("dark");
     if (state.biometric) document.getElementById("lock-overlay").classList.add("open");
     render();
