@@ -499,7 +499,7 @@
       border-radius: 999px;
       background: linear-gradient(90deg, #00C853, #00E676, #69F0AE);
       box-shadow: 0 0 12px rgba(0, 230, 118, 0.85);
-      transition: width 2.1s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 3.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .splash-version {
       position: absolute;
@@ -1480,7 +1480,7 @@
       fill.style.transition = "none";
       fill.style.width = "0%";
       void fill.offsetWidth;
-      fill.style.transition = "width 2.1s cubic-bezier(0.22, 1, 0.36, 1)";
+      fill.style.transition = "width 3.2s cubic-bezier(0.22, 1, 0.36, 1)";
       fill.style.width = "100%";
     }
     function hideSplash() {
@@ -1494,20 +1494,14 @@
       el.classList.remove("hide");
       startSplashBar();
       clearTimeout(splashTimer);
-      splashTimer = setTimeout(hideSplash, 2400);
+      splashTimer = setTimeout(hideSplash, 3400);
     }
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        replaySplash();
-      }
-    });
 
     if (state.dark) document.body.classList.add("dark");
     if (state.biometric) document.getElementById("lock-overlay").classList.add("open");
     render();
     startSplashBar();
-    splashTimer = setTimeout(hideSplash, 2400);
+    splashTimer = setTimeout(hideSplash, 3400);
   </script>
 </body>
 </html>

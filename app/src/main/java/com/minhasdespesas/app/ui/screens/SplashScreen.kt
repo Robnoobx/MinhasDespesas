@@ -45,13 +45,13 @@ fun SplashScreen(
     var targetProgress by remember { mutableFloatStateOf(0f) }
     val animatedProgress by animateFloatAsState(
         targetValue = targetProgress,
-        animationSpec = tween(durationMillis = 2100, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
         label = "splash_progress"
     )
 
     LaunchedEffect(Unit) {
         targetProgress = 1f
-        delay(2250L)
+        delay(3400L)
         onFinished()
     }
 

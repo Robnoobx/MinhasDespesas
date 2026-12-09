@@ -37,13 +37,6 @@ import kotlinx.coroutines.flow.first
 
 class MainActivity : FragmentActivity() {
 
-    private var showSplashState = mutableStateOf(true)
-
-    override fun onRestart() {
-        super.onRestart()
-        showSplashState.value = true
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -56,7 +49,7 @@ class MainActivity : FragmentActivity() {
                 .collectAsStateWithLifecycle(initialValue = false)
 
             MinhasDespesasTheme(darkTheme = darkTheme) {
-                var showSplash by showSplashState
+                var showSplash by remember { mutableStateOf(true) }
                 var isUnlocked by remember { mutableStateOf(false) }
                 var checkedBiometric by remember { mutableStateOf(false) }
                 var authError by remember { mutableStateOf<String?>(null) }
