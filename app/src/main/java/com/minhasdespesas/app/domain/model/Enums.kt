@@ -22,7 +22,7 @@ enum class ExpenseDueStatus {
 }
 
 enum class ExpenseFilterStatus(val label: String) {
-    ALL("Todas"),
+    ALL("Todos"),
     UNPAID("Não Pagas"),
     PAID("Pagas")
 }
