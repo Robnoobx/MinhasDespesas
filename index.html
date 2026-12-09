@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minhas Despesas — App Funcional</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-var: #eef0f4;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --primary: #0f62fe;
+      --primary-container: #dce6ff;
+      --on-primary-container: #001a4d;
+      --green: #1b8a4b;
+      --green-bg: #d7f5e3;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --border: #e5e7eb;
+    }
+
+    body.dark {
+      --bg: #0f141a;
+      --surface: #171d26;
+      --surface-var: #232b38;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --primary: #7aa7ff;
+      --primary-container: #0043b3;
+      --on-primary-container: #dce6ff;
+      --green: #4ade80;
+      --green-bg: #14532d;
+      --amber: #fbbf24;
+      --amber-bg: #78350f;
+      --red: #f87171;
+      --red-bg: #7f1d1d;
+      --border: #2a3342;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+
+    body {
+      background: #1e2430;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px;
+      gap: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: #e5e7eb;
+      font-size: 13px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .toolbar button {
+      background: #2c3545;
+      color: #fff;
+      border: 1px solid #414d63;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .toolbar button:hover { background: #3b475c; }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 412px;
+      height: 820px;
+      background: var(--bg);
+      border-radius: 34px;
+      border: 8px solid #11161f;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 26px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 18px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .month-bar {
+      background: var(--surface-var);
+      border-radius: 14px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .icon-btn:hover { background: rgba(128,128,128,0.15); }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .kpi-title { font-size: 12px; color: var(--text-muted); }
+    .kpi-value { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .chip-add {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .expense-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .expense-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge.paid { background: var(--green-bg); color: var(--green); }
+    .badge.overdue { background: var(--red-bg); color: var(--red); }
+    .badge.soon { background: var(--amber-bg); color: var(--amber); }
+    .badge.upcoming { background: var(--surface-var); color: var(--text-muted); }
+    .badge.parcel { background: var(--primary-container); color: var(--on-primary-container); }
+
+    .cat-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .expense-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .small-action {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 4px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+    .small-action:hover { background: var(--surface-var); }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--surface-var);
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+    .switch.on { background: var(--green); border-color: var(--green); }
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: 0.2s;
+    }
+    .switch.on::after { left: 22px; }
+
+    .fab-group {
+      position: absolute;
+      right: 16px;
+      bottom: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .fab {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 98, 254, 0.35);
+    }
+
+    .fab-mini {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+
+    .bottom-nav {
+      height: 64px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-pill {
+      padding: 3px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+    }
+    .nav-item.active .nav-pill { background: var(--primary-container); }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 88%;
+      overflow-y: auto;
+    }
+    .modal input, .modal select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .modal label { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: -6px; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card-box {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 76px;
+      left: 16px;
+      right: 16px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 30;
+      display: none;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .toast.show { display: block; }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 150px;
+      padding-top: 16px;
+      gap: 8px;
+    }
+    .bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 115px;
+    }
+    .bar { width: 12px; border-radius: 4px 4px 0 0; min-height: 2px; }
+
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    .lock-overlay.open { display: flex; }
+
+    .splash-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: #06131F;
+      cursor: pointer;
+      transition: opacity 0.45s ease;
+    }
+    .splash-overlay img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .splash-overlay.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-progress-track {
+      position: absolute;
+      top: 80.8%;
+      left: 18.4%;
+      width: 63.2%;
+      height: 1.4%;
+      border-radius: 999px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .splash-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00C853, #00E676);
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.85);
+      transition: width 2.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <span><strong>Minhas Despesas</strong> — Fluxo Unificado (3 Abas + Cartão Integrado)</span>
+    <button onclick="replaySplash()">Ver Splash Screen</button>
+    <button onclick="toggleTheme()">Alternar Tema Claro / Escuro</button>
+    <button onclick="resetDemoData()">Restaurar Dados Exemplo</button>
+  </div>
+
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span id="clock">12:55</span>
+      <span>5G • 98%</span>
+    </div>
+
+    <div id="screen" class="screen"></div>
+
+    <div id="fab-group" class="fab-group">
+      <button id="fab-income" class="fab-mini" onclick="openIncomeModal()">+ Receita</button>
+      <button id="fab" class="fab" onclick="openAddExpenseModal()">+ Despesa</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="setTab('resumo', this)">
+        <span class="nav-pill">🏠</span><span>Resumo</span>
+      </button>
+      <button class="nav-item" onclick="setTab('analises', this)">
+        <span class="nav-pill">📊</span><span>Análises</span>
+      </button>
+      <button class="nav-item" onclick="setTab('ajustes', this)">
+        <span class="nav-pill">⚙️</span><span>Ajustes</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="modal-backdrop" class="modal-backdrop">
+      <div id="modal-content" class="modal"></div>
+    </div>
+
+    <div id="lock-overlay" class="lock-overlay">
+      <div style="font-size:44px">🔒</div>
+      <h3>Minhas Despesas Bloqueado</h3>
+      <p style="font-size:13px;color:var(--text-muted)">Autentique-se para acessar suas finanças.</p>
+      <button class="btn-primary" onclick="unlockApp()">Desbloquear com Biometria</button>
+    </div>
+
+    <div id="splash-overlay" class="splash-overlay" onclick="hideSplash()" title="Clique para entrar">
+      <img src="splash.jpg" alt="minhas DESPESAS & CENTROS DE CUSTO" />
+      <div class="splash-progress-track">
+        <div id="splash-progress-fill" class="splash-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <input id="csv-input" type="file" accept=".csv,.txt" style="display:none" onchange="handleCsvFile(this)" />
+  <input id="json-input" type="file" accept=".json" style="display:none" onchange="handleJsonRestore(this)" />
+  <input id="receipt-input" type="file" accept="image/*,application/pdf" style="display:none" onchange="handleReceiptFile(this)" />
+
+  <script>
+    const STORAGE_KEY = "minhas_despesas_v5_clean";
+    const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+    const SHORT_MONTHS = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+
+    function defaultData() {
+      return {
+        tab: "resumo",
+        mes: 12,
+        ano: 2026,
+        statusFilter: "ALL",
+        catFilter: null,
+        biometric: false,
+        reminders: true,
+        dark: false,
+        categories: [
+          { id: 2, name: "Casa", color: "#1E88E5" },
+          { id: 3, name: "Sítio", color: "#43A047" },
+          { id: 4, name: "Veículo", color: "#FB8C00" },
+          { id: 5, name: "Saúde/Esporte", color: "#E53935" },
+          { id: 6, name: "Empréstimos", color: "#8E24AA" }
+        ],
+        cards: [
+          { id: 1, nome: "Nubank" },
+          { id: 2, nome: "Mastercard" },
+          { id: 3, nome: "Visa" },
+          { id: 4, nome: "Hipercard" },
+          { id: 5, nome: "Itaú" },
+          { id: 6, nome: "Bradesco" },
+          { id: 7, nome: "Santander" },
+          { id: 8, nome: "Inter" },
+          { id: 9, nome: "C6 Bank" },
+          { id: 10, nome: "Caixa" },
+          { id: 11, nome: "Banco do Brasil" }
+        ],
+        incomes: [
+          { id: 1, desc: "Salário", valor: 8500.00, mes: 12, ano: 2026, recorrente: true },
+          { id: 2, desc: "13º Parcela 2", valor: 4250.00, mes: 12, ano: 2026, recorrente: false }
+        ],
+        expenses: [
+          { id: 1, desc: "Financiamento Casa", valor: 2450.00, dia: 1, forma: "PIX", pago: true, catId: 2, mes: 12, ano: 2026, parcela: "14/120", groupId: "g1", receipt: null },
+          { id: 2, desc: "Supermercado Central (2/3)", valor: 320.00, dia: 5, forma: "CARTÃO DE CRÉDITO", pago: false, catId: 2, mes: 12, ano: 2026, parcela: "2/3", groupId: "cc1", receipt: null },
+          { id: 3, desc: "Material Construção Sítio (1/6)", valor: 400.00, dia: 5, forma: "CARTÃO DE CRÉDITO", pago: false, catId: 3, mes: 12, ano: 2026, parcela: "1/6", groupId: "cc2", receipt: null },
+          { id: 4, desc: "Energia Sítio", valor: 320.50, dia: 8, forma: "BOLETO", pago: false, catId: 3, mes: 12, ano: 2026, parcela: null, groupId: null, receipt: null },
+          { id: 5, desc: "Parcela Veículo", valor: 1180.00, dia: 10, forma: "DÉBITO", pago: false, catId: 4, mes: 12, ano: 2026, parcela: "4/30", groupId: "g3", receipt: null },
+          { id: 6, desc: "Academia & Plano Saúde", valor: 640.00, dia: 15, forma: "PIX", pago: false, catId: 5, mes: 12, ano: 2026, parcela: null, groupId: null, receipt: null },
+          { id: 7, desc: "Empréstimo Cooperativa", valor: 890.00, dia: 20, forma: "BOLETO", pago: false, catId: 6, mes: 12, ano: 2026, parcela: "8/24", groupId: "g5", receipt: null }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...defaultData(), ...JSON.parse(raw) };
+      } catch (e) {}
+      return defaultData();
+    }
+
+    let state = loadState();
+    let pendingReceiptId = null;
+    let pendingCsvParsed = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.body.classList.toggle("dark", state.dark);
+      saveState();
+    }
+
+    function resetDemoData() {
+      state = defaultData();
+      document.body.classList.toggle("dark", state.dark);
+      saveState();
+      render();
+      showToast("Dados de exemplo restaurados!");
+    }
+
+    function unlockApp() {
+      document.getElementById("lock-overlay").classList.remove("open");
+    }
+
+    const brl = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function addMonths(mes, ano, offset) {
+      const total = (ano * 12 + (mes - 1)) + offset;
+      return { mes: (total % 12) + 1, ano: Math.floor(total / 12) };
+    }
+
+    function getAllExpensesForMonth(mes, ano) {
+      return state.expenses.filter(e => e.mes === mes && e.ano === ano).sort((a, b) => a.dia - b.dia);
+    }
+
+    function setTab(tab, el) {
+      state.tab = tab;
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      document.getElementById("fab-group").style.display = (tab === "resumo") ? "flex" : "none";
+      saveState();
+      render();
+    }
+
+    function shiftMonth(delta) {
+      const next = addMonths(state.mes, state.ano, delta);
+      state.mes = next.mes;
+      state.ano = next.ano;
+      saveState();
+      render();
+    }
+
+    function togglePaid(id) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (exp) exp.pago = !exp.pago;
+      saveState();
+      render();
+    }
+
+    function deleteExpense(id) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      if (exp.groupId) {
+        const modal = document.getElementById("modal-content");
+        modal.innerHTML = `
+          <strong>Excluir Despesa Recorrente</strong>
+          <p style="font-size:13px;color:var(--text-muted)">Excluir apenas "${exp.desc}" deste mês ou toda a série?</p>
+          <button class="btn-primary" onclick="confirmDeleteExpense(${id}, false)">Somente este mês</button>
+          <button class="btn-outline" style="color:var(--red)" onclick="confirmDeleteExpense(${id}, true)">Toda a série</button>
+          <button class="btn-outline" onclick="closeModal()">Cancelar</button>
+        `;
+        document.getElementById("modal-backdrop").classList.add("open");
+      } else {
+        state.expenses = state.expenses.filter(e => e.id !== id);
+        saveState();
+        render();
+        showToast("Despesa removida.");
+      }
+    }
+
+    function confirmDeleteExpense(id, allSeries) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (exp) {
+        if (allSeries && exp.groupId) {
+          state.expenses = state.expenses.filter(e => e.groupId !== exp.groupId);
+        } else {
+          state.expenses = state.expenses.filter(e => e.id !== id);
+        }
+      }
+      closeModal();
+      saveState();
+      render();
+      showToast("Excluído com sucesso.");
+    }
+
+    function deleteIncome(id) {
+      state.incomes = state.incomes.filter(i => i.id !== id);
+      saveState();
+      render();
+      showToast("Receita removida.");
+    }
+
+    function attachReceipt(id) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      if (exp.receipt) {
+        const modal = document.getElementById("modal-content");
+        modal.innerHTML = `
+          <strong>Comprovante: ${exp.desc}</strong>
+          ${exp.receipt.startsWith("data:image") ? `<img src="${exp.receipt}" style="width:100%;border-radius:10px;max-height:260px;object-fit:contain" />` : `<p style="font-size:13px">Arquivo PDF/Documento anexado.</p>`}
+          <button class="btn-primary" onclick="triggerReceiptPicker(${id})">Substituir Comprovante</button>
+          <button class="btn-outline" onclick="closeModal()">Fechar</button>
+        `;
+        document.getElementById("modal-backdrop").classList.add("open");
+      } else {
+        triggerReceiptPicker(id);
+      }
+    }
+
+    function triggerReceiptPicker(id) {
+      closeModal();
+      pendingReceiptId = id;
+      document.getElementById("receipt-input").click();
+    }
+
+    function handleReceiptFile(input) {
+      const file = input.files && input.files[0];
+      if (!file || !pendingReceiptId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const exp = state.expenses.find(e => e.id === pendingReceiptId);
+        if (exp) {
+          exp.receipt = reader.result;
+          saveState();
+          render();
+          showToast("Comprovante anexado!");
+        }
+        pendingReceiptId = null;
+        input.value = "";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ---------- Gestão Completa de Centros de Custo (Criar, Editar, Excluir) ----------
+
+    let editingCategoryId = null;
+
+    function openManageCategoriesModal(editId = null) {
+      editingCategoryId = editId;
+      const editing = editId ? state.categories.find(c => c.id === editId) : null;
+      const modal = document.getElementById("modal-content");
+      modal.innerHTML = `
+        <strong>Gerenciar Centros de Custo</strong>
+        <label>${editing ? 'Editar Centro de Custo' : 'Novo Centro de Custo'}</label>
+        <input id="cat-nome" value="${editing ? editing.name : ''}" placeholder="Ex: Casa, Sítio, Vem Brincar" />
+        <label>Cor</label>
+        <input id="cat-cor" type="color" value="${editing ? editing.color : '#00897B'}" style="height:38px" />
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary" style="flex:1" onclick="saveCategory()">${editing ? 'Salvar Alterações' : 'Adicionar Centro de Custo'}</button>
+          ${editing ? `<button class="btn-outline" onclick="openManageCategoriesModal(null)">Cancelar</button>` : ''}
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0" />
+        <strong style="font-size:13px">Centros de Custo Existentes</strong>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${state.categories.map(c => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">
+              <span style="display:flex;align-items:center;gap:8px;font-size:13px">
+                <span class="dot" style="background:${c.color}"></span>${c.name}
+              </span>
+              <div style="display:flex;gap:4px;align-items:center">
+                <button class="small-action" onclick="openManageCategoriesModal(${c.id})" title="Editar">✏️</button>
+                <button class="small-action" onclick="requestDeleteCategory(${c.id})" title="Excluir">🗑️</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <button class="btn-outline" onclick="closeModal()">Concluir</button>
+      `;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function requestDeleteCategory(catId) {
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+      const linkedCount = state.expenses.filter(e => e.catId === catId).length;
+      const modal = document.getElementById("modal-content");
+      modal.innerHTML = `
+        <strong>Excluir Centro de Custo "${cat.name}"?</strong>
+        ${linkedCount > 0 ? `
+          <p style="font-size:13px;color:var(--text-muted)">Existem <strong>${linkedCount}</strong> despesa(s) vinculada(s) a este Centro de Custo. O que deseja fazer?</p>
+          <button class="btn-primary" onclick="confirmDeleteCategory(${catId}, 'UNLINK')">Desvincular (Sem centro de custo)</button>
+          <button class="btn-outline" style="color:var(--red)" onclick="confirmDeleteCategory(${catId}, 'DELETE')">Excluir despesas em conjunto</button>
+        ` : `
+          <p style="font-size:13px;color:var(--text-muted)">Nenhuma despesa vinculada. Deseja realmente excluir este Centro de Custo?</p>
+          <button class="btn-primary" style="background:var(--red)" onclick="confirmDeleteCategory(${catId}, 'UNLINK')">Confirmar Exclusão</button>
+        `}
+        <button class="btn-outline" onclick="closeModal()">Cancelar</button>
+      `;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function confirmDeleteCategory(catId, mode) {
+      if (mode === "UNLINK") {
+        state.expenses.forEach(e => { if (e.catId === catId) e.catId = null; });
+      } else {
+        state.expenses = state.expenses.filter(e => e.catId !== catId);
+      }
+      state.categories = state.categories.filter(c => c.id !== catId);
+      if (state.catFilter === catId) state.catFilter = null;
+      closeModal();
+      saveState();
+      render();
+      showToast("Centro de Custo excluído!");
+    }
+
+    function saveCategory() {
+      const name = document.getElementById("cat-nome").value.trim();
+      const color = document.getElementById("cat-cor").value;
+      if (!name) return;
+      if (editingCategoryId) {
+        const target = state.categories.find(c => c.id === editingCategoryId);
+        if (target) {
+          target.name = name;
+          target.color = color;
+        }
+        editingCategoryId = null;
+        showToast(`Centro de Custo atualizado para "${name}"!`);
+      } else {
+        state.categories.push({ id: Date.now(), name, color });
+        showToast(`Centro de Custo "${name}" criado!`);
+      }
+      saveState();
+      openManageCategoriesModal(null);
+      render();
+    }
+
+    // ---------- Render Screens ----------
+
+    function render() {
+      const el = document.getElementById("screen");
+      if (state.tab === "resumo") el.innerHTML = renderResumo();
+      if (state.tab === "analises") el.innerHTML = renderAnalises();
+      if (state.tab === "ajustes") el.innerHTML = renderAjustes();
+    }
+
+    function renderResumo() {
+      const incomes = state.incomes.filter(i => i.mes === state.mes && i.ano === state.ano);
+      const allExp = getAllExpensesForMonth(state.mes, state.ano);
+      const totalRec = incomes.reduce((s, i) => s + i.valor, 0);
+      const totalDesp = allExp.reduce((s, e) => s + e.valor, 0);
+      const totalPago = allExp.filter(e => e.pago).reduce((s, e) => s + e.valor, 0);
+      const saldo = totalRec - totalDesp;
+
+      const filtered = allExp.filter(e => {
+        const stOk = state.statusFilter === "ALL" || (state.statusFilter === "PAID" ? e.pago : !e.pago);
+        const catOk = !state.catFilter || e.catId === state.catFilter;
+        return stOk && catOk;
+      });
+
+      const todayDay = 9;
+      return `
+        <div class="month-bar">
+          <button class="icon-btn" onclick="shiftMonth(-1)">‹</button>
+          <span>${MONTHS[state.mes - 1]} / ${state.ano}</span>
+          <button class="icon-btn" onclick="shiftMonth(1)">›</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="card">
+            <div class="kpi-title">Receitas</div>
+            <div class="kpi-value green">${brl(totalRec)}</div>
+            <div class="kpi-sub">${incomes.length} lançamento(s)</div>
+          </div>
+          <div class="card">
+            <div class="kpi-title">Saldo Previsto</div>
+            <div class="kpi-value ${saldo < 0 ? 'red' : 'green'}">${brl(saldo)}</div>
+            <div class="kpi-sub">${saldo < 0 ? 'Saldo negativo' : 'No azul'}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="kpi-title">Total de Despesas</span>
+            <strong>${brl(totalDesp)}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px">
+            <span class="green">Pago: ${brl(totalPago)}</span>
+            <span class="amber">Falta: ${brl(totalDesp - totalPago)}</span>
+          </div>
+        </div>
+
+        ${incomes.length > 0 ? `
+          <div class="card" style="background:var(--green-bg)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <strong style="font-size:13px">Receitas do Mês</strong>
+              <button class="small-action" style="font-size:12px;font-weight:700;color:var(--green)" onclick="openIncomeModal()">+ Receita</button>
+            </div>
+            ${incomes.map(i => `
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:2px 0">
+                <span>${i.desc}${i.recorrente ? ' (Fixa)' : ''}</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <strong class="green">${brl(i.valor)}</strong>
+                  <button class="small-action" onclick="deleteIncome(${i.id})" title="Excluir">🗑️</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <div class="chips">
+          <button class="chip ${state.statusFilter==='ALL'?'active':''}" onclick="state.statusFilter='ALL';saveState();render()">Todas</button>
+          <button class="chip ${state.statusFilter==='UNPAID'?'active':''}" onclick="state.statusFilter='UNPAID';saveState();render()">Não Pagas</button>
+          <button class="chip ${state.statusFilter==='PAID'?'active':''}" onclick="state.statusFilter='PAID';saveState();render()">Pagas</button>
+        </div>
+
+        <div class="chips" title="Clique direito em um Centro de custo para excluir">
+          <button class="chip ${state.catFilter===null?'active':''}" onclick="state.catFilter=null;saveState();render()">Todas</button>
+          ${state.categories.map(c => `
+            <button class="chip ${state.catFilter===c.id?'active':''}"
+              onclick="state.catFilter=${state.catFilter===c.id ? 'null' : c.id};saveState();render()"
+              oncontextmenu="event.preventDefault();requestDeleteCategory(${c.id})">
+              <span class="dot" style="background:${c.color}"></span>${c.name}
+            </button>
+          `).join("")}
+          <button class="chip-add" onclick="openManageCategoriesModal()">Gerenciar Centros de Custo</button>
+        </div>
+
+        ${filtered.length === 0 ? `<div class="card" style="text-align:center;color:var(--text-muted);font-size:13px">Nenhuma conta neste filtro.</div>` :
+          filtered.map(e => {
+            const cat = e.catId ? state.categories.find(c => c.id === e.catId) : null;
+            const catLabel = cat ? cat.name : "Sem centro de custo";
+            const catColor = cat ? cat.color : "#6B7280";
+            const statusClass = e.pago ? "paid" : (e.dia < todayDay ? "overdue" : (e.dia - todayDay <= 3 ? "soon" : "upcoming"));
+            const dayStr = String(e.dia).padStart(2, "0");
+            return `
+              <div class="expense-card">
+                <div class="expense-top">
+                  <div style="display:flex;gap:6px;align-items:center">
+                    <span class="badge ${statusClass}">DIA ${dayStr} - ${e.forma}</span>
+                    ${e.parcela ? `<span class="badge parcel">${e.parcela}</span>` : ""}
+                  </div>
+                  <span class="cat-pill" style="background:${catColor}22;color:${catColor}">${catLabel}</span>
+                </div>
+                <div class="expense-main">
+                  <div>
+                    <div style="font-weight:600;font-size:14px">${e.desc}</div>
+                    <div style="font-weight:700;font-size:15px;margin-top:2px" class="${e.pago?'green':''}">${brl(e.valor)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px">
+                    <button class="small-action" onclick="attachReceipt(${e.id})" title="Comprovante">${e.receipt ? '🧾' : '📎'}</button>
+                    <button class="small-action" onclick="deleteExpense(${e.id})" title="Excluir">🗑️</button>
+                    <div class="switch ${e.pago?'on':''}" onclick="togglePaid(${e.id})" title="Marcar como pago"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        <div style="height:82px"></div>
+      `;
+    }
+
+    function renderAnalises() {
+      const history = [];
+      for (let offset = -5; offset <= 0; offset++) {
+        const { mes, ano } = addMonths(state.mes, state.ano, offset);
+        const rec = state.incomes.filter(i => i.mes === mes && i.ano === ano).reduce((s, i) => s + i.valor, 0);
+        const desp = getAllExpensesForMonth(mes, ano).reduce((s, e) => s + e.valor, 0);
+        history.push({ label: `${SHORT_MONTHS[mes-1]}`, rec, desp });
+      }
+      const maxVal = Math.max(1, ...history.map(h => Math.max(h.rec, h.desp)));
+
+      const allExp = getAllExpensesForMonth(state.mes, state.ano);
+      const total = allExp.reduce((s, e) => s + e.valor, 0);
+
+      const byCat = state.categories.map(c => {
+        const sum = allExp.filter(e => e.catId === c.id).reduce((s, e) => s + e.valor, 0);
+        return { ...c, sum, pct: total > 0 ? (sum / total) * 100 : 0 };
+      }).filter(c => c.sum > 0);
+
+      let accDeg = 0;
+      const gradientParts = byCat.map(c => {
+        const start = accDeg;
+        accDeg += (c.pct / 100) * 360;
+        return `${c.color} ${start}deg ${accDeg}deg`;
+      }).join(", ");
+
+      return `
+        <h2 style="font-size:19px">Análises e Relatórios</h2>
+        <div class="month-bar">
+          <button class="icon-btn" onclick="shiftMonth(-1)">‹</button>
+          <span>${MONTHS[state.mes - 1]} / ${state.ano}</span>
+          <button class="icon-btn" onclick="shiftMonth(1)">›</button>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;font-size:14px">Receitas vs. Despesas (Últimos 6 meses)</div>
+          <div style="display:flex;gap:14px;font-size:11px;margin-top:6px">
+            <span class="green">● Receitas</span>
+            <span class="red">● Despesas</span>
+          </div>
+          <div class="bar-chart">
+            ${history.map(h => `
+              <div class="bar-group">
+                <div class="bars">
+                  <div class="bar" title="${brl(h.rec)}" style="height:${Math.round((h.rec/maxVal)*100)}%;background:var(--green)"></div>
+                  <div class="bar" title="${brl(h.desp)}" style="height:${Math.round((h.desp/maxVal)*100)}%;background:var(--red)"></div>
+                </div>
+                <span style="font-size:11px;color:var(--text-muted)">${h.label}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:14px">Gastos por Centro de Custo</div>
+          <div style="display:flex;justify-content:center;margin-bottom:16px">
+            <div style="width:150px;height:150px;border-radius:50%;background:conic-gradient(${gradientParts || 'var(--surface-var) 0deg 360deg'});display:flex;align-items:center;justify-content:center">
+              <div style="width:94px;height:94px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <span style="font-size:10px;color:var(--text-muted)">Total</span>
+                <strong style="font-size:12px">${brl(total)}</strong>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${byCat.length === 0 ? `<span style="font-size:12px;color:var(--text-muted);text-align:center">Sem gastos neste mês.</span>` :
+              byCat.map(c => `
+                <div style="display:flex;justify-content:space-between;font-size:13px">
+                  <span><span style="color:${c.color}">●</span> ${c.name}</span>
+                  <strong>${brl(c.sum)} (${c.pct.toFixed(1)}%)</strong>
+                </div>
+              `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAjustes() {
+      return `
+        <h2 style="font-size:19px">Ajustes, Backup e Importação</h2>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <strong>Segurança e Lembretes</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-weight:600;font-size:14px">Bloqueio por Biometria</div><div style="font-size:11px;color:var(--text-muted)">Solicitar ao abrir</div></div>
+            <div class="switch ${state.biometric?'on':''}" onclick="state.biometric=!state.biometric;saveState();render()"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-weight:600;font-size:14px">Lembretes de Vencimento</div><div style="font-size:11px;color:var(--text-muted)">Alertar contas próximas do vencimento</div></div>
+            <div class="switch ${state.reminders?'on':''}" onclick="state.reminders=!state.reminders;saveState();render()"></div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <strong>Importador de Planilha (.csv)</strong>
+          <span style="font-size:12px;color:var(--text-muted)">Selecione um arquivo CSV para mapear colunas e importar para ${MONTHS[state.mes-1]}/${state.ano}.</span>
+          <button class="btn-primary" onclick="document.getElementById('csv-input').click()">Selecionar Planilha (.csv)</button>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <strong>Exportação & Backup</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn-outline" onclick="window.print()">Imprimir / PDF</button>
+            <button class="btn-outline" onclick="exportCsvReport()">Exportar CSV</button>
+            <button class="btn-outline" onclick="exportJsonBackup()">Exportar JSON</button>
+            <button class="btn-outline" onclick="document.getElementById('json-input').click()">Restaurar JSON</button>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Centros de Custo</strong>
+            <button class="small-action" style="font-size:12px;font-weight:700;color:var(--primary)" onclick="openManageCategoriesModal()">Gerenciar</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${state.categories.map(c => `
+              <span class="cat-pill" style="background:${c.color}22;color:${c.color}">${c.name}</span>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- Formulário Unificado "Nova Despesa" ----------
+
+    function openAddExpenseModal(selectedCardOverride = null) {
+      const backdrop = document.getElementById("modal-backdrop");
+      const modal = document.getElementById("modal-content");
+      const defaultCat = state.catFilter;
+      const activeCardId = selectedCardOverride || state.cards[0]?.id;
+      modal.innerHTML = `
+        <strong>Nova Despesa (${MONTHS[state.mes-1]}/${state.ano})</strong>
+        <label>Centro de custo (opcional)</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <select id="e-cat" style="flex:1">
+            <option value="" ${!defaultCat?'selected':''}>Sem centro de custo</option>
+            ${state.categories.map(c => `<option value="${c.id}" ${c.id===defaultCat?'selected':''}>${c.name}</option>`).join("")}
+          </select>
+          <button class="btn-outline" style="padding:8px 10px;font-size:12px" onclick="openManageCategoriesModal()" title="Gerenciar Centros de Custo">✏️</button>
+        </div>
+
+        <label>Forma de Pagamento</label>
+        <select id="e-forma" onchange="onPaymentMethodChange()">
+          <option value="PIX">PIX</option>
+          <option value="BOLETO">BOLETO</option>
+          <option value="DÉBITO">DÉBITO</option>
+          <option value="DINHEIRO">DINHEIRO</option>
+          <option value="CARTÃO DE CRÉDITO">CARTÃO DE CRÉDITO</option>
+        </select>
+
+        <div id="std-fields" style="display:flex;flex-direction:column;gap:8px">
+          <label>Descrição</label>
+          <input id="e-desc" placeholder="Ex: Internet Fibra" />
+          <label>Valor (R$)</label>
+          <input id="e-valor" type="number" step="0.01" placeholder="150.00" />
+          <label>Dia do Vencimento (1-31)</label>
+          <input id="e-dia" type="number" value="10" min="1" max="31" />
+          <label>Recorrência</label>
+          <select id="e-rec" onchange="document.getElementById('e-parc-box').style.display = this.value==='PARCELADA' ? 'block' : 'none'">
+            <option value="UNICA">Única</option>
+            <option value="FIXA">Fixa Mensal (12 meses)</option>
+            <option value="PARCELADA">Parcelada</option>
+          </select>
+          <div id="e-parc-box" style="display:none">
+            <label>Total de Parcelas</label>
+            <input id="e-parc" type="number" value="6" min="2" max="120" />
+          </div>
+        </div>
+
+        <div id="card-fields" class="card-box" style="display:none">
+          <strong style="font-size:13px">💳 Compra no Cartão de Crédito</strong>
+          <label>Cartão</label>
+          <select id="cc-id" onchange="if(this.value==='__NEW__') openQuickCardModal()">
+            ${state.cards.map(c => `<option value="${c.id}" ${c.id===activeCardId?'selected':''}>${c.nome}</option>`).join("")}
+            <option value="__NEW__">+ Cadastrar novo cartão</option>
+          </select>
+          <label>Local / Descrição</label>
+          <input id="cc-local" placeholder="Ex: Supermercado, Loja" />
+          <div style="display:grid;grid-template-columns:1fr 90px;gap:8px">
+            <div><label>Valor Total (R$)</label><input id="cc-valor" type="number" step="0.01" placeholder="1500.00" oninput="updateCardPreview()" /></div>
+            <div><label>Dia Venc.</label><input id="cc-dia" type="number" value="10" min="1" max="31" /></div>
+          </div>
+          <label>Parcelas (<span id="cc-parc-label">1x</span> de 1x até 48x)</label>
+          <input id="cc-parc" type="range" min="1" max="48" value="1" oninput="updateCardPreview()" />
+          <div id="cc-preview" style="font-size:13px;font-weight:800;color:var(--primary)">1x de R$ 0,00</div>
+        </div>
+
+        <button class="btn-primary" onclick="saveUnifiedExpense()">Salvar Despesa</button>
+        <button class="btn-outline" onclick="closeModal()">Cancelar</button>
+      `;
+      backdrop.classList.add("open");
+    }
+
+    function onPaymentMethodChange() {
+      const forma = document.getElementById("e-forma").value;
+      const isCard = forma === "CARTÃO DE CRÉDITO";
+      document.getElementById("std-fields").style.display = isCard ? "none" : "flex";
+      document.getElementById("card-fields").style.display = isCard ? "flex" : "none";
+      if (isCard) updateCardPreview();
+    }
+
+    function updateCardPreview() {
+      const total = parseFloat(document.getElementById("cc-valor").value) || 0;
+      const parc = Math.max(1, parseInt(document.getElementById("cc-parc").value) || 1);
+      document.getElementById("cc-parc-label").textContent = `${parc}x`;
+      document.getElementById("cc-preview").textContent = `Prévia: ${parc}x de ${brl(total / parc)}`;
+    }
+
+    function openQuickCardModal() {
+      const modal = document.getElementById("modal-content");
+      modal.innerHTML = `
+        <strong>Novo Cartão</strong>
+        <label>Nome do cartão</label>
+        <input id="c-nome" placeholder="Ex: Mercado Pago, Amazon Prime" />
+        <button class="btn-primary" onclick="saveQuickCard()">Salvar</button>
+        <button class="btn-outline" onclick="openAddExpenseModal();document.getElementById('e-forma').value='CARTÃO DE CRÉDITO';onPaymentMethodChange()">Cancelar</button>
+      `;
+    }
+
+    function saveQuickCard() {
+      const nome = document.getElementById("c-nome").value.trim();
+      if (!nome) return;
+      const newId = Date.now();
+      state.cards.push({ id: newId, nome });
+      saveState();
+      openAddExpenseModal(newId);
+      document.getElementById("e-forma").value = "CARTÃO DE CRÉDITO";
+      onPaymentMethodChange();
+      showToast(`Cartão "${nome}" cadastrado e selecionado!`);
+    }
+
+    function saveUnifiedExpense() {
+      const rawCat = document.getElementById("e-cat").value;
+      const catId = rawCat === "" ? null : parseInt(rawCat);
+      const forma = document.getElementById("e-forma").value;
+
+      if (forma === "CARTÃO DE CRÉDITO") {
+        const cardId = parseInt(document.getElementById("cc-id").value);
+        const card = state.cards.find(c => c.id === cardId);
+        const local = document.getElementById("cc-local").value.trim();
+        const valorTotal = parseFloat(document.getElementById("cc-valor").value);
+        const dia = Math.min(31, Math.max(1, parseInt(document.getElementById("cc-dia").value) || 10));
+        const parcelas = Math.min(48, Math.max(1, parseInt(document.getElementById("cc-parc").value) || 1));
+        if (!card || !local || !valorTotal || valorTotal <= 0) return;
+
+        const unitario = Math.floor((valorTotal / parcelas) * 100) / 100;
+        const remainder = Math.round((valorTotal - unitario * parcelas) * 100) / 100;
+        const groupId = parcelas > 1 ? `cc_${Date.now()}` : null;
+
+        for (let i = 0; i < parcelas; i++) {
+          const { mes, ano } = addMonths(state.mes, state.ano, i);
+          const val = i === 0 ? +(unitario + remainder).toFixed(2) : unitario;
+          state.expenses.push({
+            id: Date.now() + i,
+            desc: parcelas > 1 ? `${local} (${i + 1}/${parcelas})` : local,
+            valor: val,
+            dia,
+            forma: "CARTÃO DE CRÉDITO",
+            pago: false,
+            catId,
+            mes,
+            ano,
+            parcela: parcelas > 1 ? `${i + 1}/${parcelas}` : null,
+            groupId,
+            receipt: null
+          });
+        }
+        closeModal();
+        saveState();
+        render();
+        showToast(parcelas > 1 ? `${parcelas} parcelas lançadas no cartão!` : "Despesa no cartão salva!");
+      } else {
+        const desc = document.getElementById("e-desc").value.trim();
+        const valor = parseFloat(document.getElementById("e-valor").value);
+        const dia = Math.min(31, Math.max(1, parseInt(document.getElementById("e-dia").value) || 10));
+        const rec = document.getElementById("e-rec").value;
+        if (!desc || !valor || valor <= 0) return;
+
+        const groupId = rec === "UNICA" ? null : `grp_${Date.now()}`;
+        const count = rec === "FIXA" ? 12 : (rec === "PARCELADA" ? Math.max(2, parseInt(document.getElementById("e-parc").value) || 2) : 1);
+
+        for (let i = 0; i < count; i++) {
+          const { mes, ano } = addMonths(state.mes, state.ano, i);
+          state.expenses.push({
+            id: Date.now() + i,
+            desc, valor, dia, forma,
+            pago: false, catId, mes, ano,
+            parcela: rec === "PARCELADA" ? `${i + 1}/${count}` : null,
+            groupId, receipt: null
+          });
+        }
+        closeModal();
+        saveState();
+        render();
+        showToast(count > 1 ? `${count} ocorrências geradas!` : "Despesa salva!");
+      }
+    }
+
+    function openIncomeModal() {
+      const modal = document.getElementById("modal-content");
+      modal.innerHTML = `
+        <strong>Nova Receita (${MONTHS[state.mes-1]}/${state.ano})</strong>
+        <label>Descrição</label>
+        <input id="i-desc" placeholder="Ex: Salário, Freelance" />
+        <label>Valor (R$)</label>
+        <input id="i-valor" type="number" step="0.01" placeholder="2500.00" />
+        <label style="display:flex;align-items:center;gap:8px;margin-top:4px">
+          <input id="i-rec" type="checkbox" style="width:auto" /> Receita fixa mensal (12 meses)
+        </label>
+        <button class="btn-primary" onclick="saveIncome()">Salvar Receita</button>
+        <button class="btn-outline" onclick="closeModal()">Cancelar</button>
+      `;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function saveIncome() {
+      const desc = document.getElementById("i-desc").value.trim();
+      const valor = parseFloat(document.getElementById("i-valor").value);
+      const recorrente = document.getElementById("i-rec").checked;
+      if (!desc || !valor || valor <= 0) return;
+      const count = recorrente ? 12 : 1;
+      for (let i = 0; i < count; i++) {
+        const { mes, ano } = addMonths(state.mes, state.ano, i);
+        state.incomes.push({ id: Date.now() + i, desc, valor, mes, ano, recorrente });
+      }
+      closeModal();
+      saveState();
+      render();
+      showToast("Receita salva!");
+    }
+
+    // ---------- Export, Backup & CSV Import ----------
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCsvReport() {
+      const exps = getAllExpensesForMonth(state.mes, state.ano);
+      const lines = ["Tipo;Descrição;Categoria;Dia;Forma;Status;Valor"];
+      state.incomes.filter(i => i.mes === state.mes && i.ano === state.ano).forEach(i => {
+        lines.push(`Receita;${i.desc};Receitas;-;-;Recebido;${i.valor.toFixed(2)}`);
+      });
+      exps.forEach(e => {
+        const cat = state.categories.find(c => c.id === e.catId)?.name || GENERAL_NAME;
+        lines.push(`Despesa;${e.desc};${cat};${e.dia};${e.forma};${e.pago ? "Pago" : "Pendente"};${e.valor.toFixed(2)}`);
+      });
+      downloadText(`relatorio_${state.mes}_${state.ano}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
+      showToast("CSV exportado!");
+    }
+
+    function exportJsonBackup() {
+      downloadText("minhas_despesas_backup.json", JSON.stringify(state, null, 2), "application/json");
+      showToast("Backup JSON exportado!");
+    }
+
+    function handleJsonRestore(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.expenses)) {
+            state = { ...defaultData(), ...parsed };
+            saveState();
+            render();
+            showToast("Backup JSON restaurado!");
+          }
+        } catch (e) {
+          showToast("Arquivo JSON inválido.");
+        }
+        input.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function handleCsvFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result).split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) { showToast("CSV vazio."); return; }
+        const sep = lines[0].includes(";") ? ";" : ",";
+        const headers = lines[0].split(sep).map(s => s.trim().replace(/^"|"$/g, ""));
+        const rows = lines.slice(1).map(l => l.split(sep).map(s => s.trim().replace(/^"|"$/g, "")));
+        pendingCsvParsed = { headers, rows };
+        const opts = headers.map((h, idx) => `<option value="${idx}">${h}</option>`).join("");
+        const modal = document.getElementById("modal-content");
+        modal.innerHTML = `
+          <strong>Mapear Colunas (${rows.length} linhas)</strong>
+          <label>Descrição *</label><select id="m-desc">${opts}</select>
+          <label>Valor *</label><select id="m-val">${opts}</select>
+          <label>Dia Vencimento (opcional)</label><select id="m-dia"><option value="">Padrão (10)</option>${opts}</select>
+          <button class="btn-primary" onclick="confirmCsvImport()">Importar para ${MONTHS[state.mes-1]}/${state.ano}</button>
+          <button class="btn-outline" onclick="closeModal()">Cancelar</button>
+        `;
+        if (headers.length > 1) document.getElementById("m-val").selectedIndex = 1;
+        document.getElementById("modal-backdrop").classList.add("open");
+        input.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmCsvImport() {
+      if (!pendingCsvParsed) return;
+      const dCol = parseInt(document.getElementById("m-desc").value);
+      const vCol = parseInt(document.getElementById("m-val").value);
+      const diaVal = document.getElementById("m-dia").value;
+      const diaCol = diaVal === "" ? null : parseInt(diaVal);
+      let imported = 0;
+      pendingCsvParsed.rows.forEach((r, idx) => {
+        const desc = (r[dCol] || "").trim();
+        const rawVal = (r[vCol] || "").replace("R$", "").replace(/\./g, "").replace(",", ".").trim();
+        const valor = parseFloat(rawVal);
+        const dia = diaCol !== null ? Math.min(31, Math.max(1, parseInt(r[diaCol]) || 10)) : 10;
+        if (desc && valor > 0) {
+          state.expenses.push({
+            id: Date.now() + idx,
+            desc, valor, dia, forma: "DINHEIRO",
+            pago: false, catId: state.categories[0].id,
+            mes: state.mes, ano: state.ano, parcela: null, groupId: null, receipt: null
+          });
+          imported++;
+        }
+      });
+      pendingCsvParsed = null;
+      closeModal();
+      saveState();
+      render();
+      showToast(`${imported} despesa(s) importada(s)!`);
+    }
+
+    function closeModal() { document.getElementById("modal-backdrop").classList.remove("open"); }
+
+    let splashTimer = null;
+    function startSplashBar() {
+      const fill = document.getElementById("splash-progress-fill");
+      if (!fill) return;
+      fill.style.transition = "none";
+      fill.style.width = "0%";
+      void fill.offsetWidth;
+      fill.style.transition = "width 2.1s cubic-bezier(0.22, 1, 0.36, 1)";
+      fill.style.width = "100%";
+    }
+    function hideSplash() {
+      clearTimeout(splashTimer);
+      const el = document.getElementById("splash-overlay");
+      if (el) el.classList.add("hide");
+    }
+    function replaySplash() {
+      const el = document.getElementById("splash-overlay");
+      if (!el) return;
+      el.classList.remove("hide");
+      startSplashBar();
+      clearTimeout(splashTimer);
+      splashTimer = setTimeout(hideSplash, 2400);
+    }
+
+    if (state.dark) document.body.classList.add("dark");
+    if (state.biometric) document.getElementById("lock-overlay").classList.add("open");
+    render();
+    startSplashBar();
+    splashTimer = setTimeout(hideSplash, 2400);
+  </script>
+</body>
+</html>
