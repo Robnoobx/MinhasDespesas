@@ -50,8 +50,8 @@ fun SplashScreen(
         )
 
         val trackWidth = maxWidth * 0.63f
-        val trackHeight = maxHeight * 0.013f
-        val topOffset = maxHeight * 0.808f
+        val trackHeight = maxHeight * 0.015f
+        val topOffset = maxHeight * 0.848f
 
         Box(
             modifier = Modifier
