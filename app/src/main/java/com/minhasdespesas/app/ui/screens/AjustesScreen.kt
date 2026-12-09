@@ -114,7 +114,7 @@ fun AjustesScreen(viewModel: AjustesViewModel) {
                 )
             }
 
-            // Segurança & Notificações
+            // Segurança e Aparência
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -125,7 +125,7 @@ fun AjustesScreen(viewModel: AjustesViewModel) {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "Segurança e Lembretes",
+                            text = "Segurança e Aparência",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -154,16 +154,16 @@ fun AjustesScreen(viewModel: AjustesViewModel) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Lembretes de Vencimento", fontWeight = FontWeight.Medium)
+                                Text("Alterar Tema Claro / Escuro", fontWeight = FontWeight.Medium)
                                 Text(
-                                    "Notificar contas próximas do vencimento",
+                                    if (state.darkTheme) "Tema Escuro ativado" else "Tema Claro ativado",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Switch(
-                                checked = state.remindersEnabled,
-                                onCheckedChange = { viewModel.setRemindersEnabled(context, it) }
+                                checked = state.darkTheme,
+                                onCheckedChange = viewModel::setDarkTheme
                             )
                         }
                     }

@@ -1107,14 +1107,14 @@
       return `
         <h2 style="font-size:19px">Ajustes, Backup e Importação</h2>
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
-          <strong>Segurança e Lembretes</strong>
+          <strong>Segurança e Aparência</strong>
           <div style="display:flex;justify-content:space-between;align-items:center">
             <div><div style="font-weight:600;font-size:14px">Bloqueio por Biometria</div><div style="font-size:11px;color:var(--text-muted)">Solicitar ao abrir</div></div>
             <div class="switch ${state.biometric?'on':''}" onclick="state.biometric=!state.biometric;saveState();render()"></div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <div><div style="font-weight:600;font-size:14px">Lembretes de Vencimento</div><div style="font-size:11px;color:var(--text-muted)">Alertar contas próximas do vencimento</div></div>
-            <div class="switch ${state.reminders?'on':''}" onclick="state.reminders=!state.reminders;saveState();render()"></div>
+            <div><div style="font-weight:600;font-size:14px">Alterar Tema Claro / Escuro</div><div style="font-size:11px;color:var(--text-muted)">${state.dark ? 'Tema Escuro ativado' : 'Tema Claro ativado'}</div></div>
+            <div class="switch ${state.dark?'on':''}" onclick="toggleTheme();render()"></div>
           </div>
         </div>
 

@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.minhasdespesas.app.navigation.AppNavigation
 import com.minhasdespesas.app.ui.screens.SplashScreen
 import com.minhasdespesas.app.ui.theme.MinhasDespesasTheme
@@ -44,7 +45,10 @@ class MainActivity : FragmentActivity() {
         val factory = AppViewModelFactory(app.container)
 
         setContent {
-            MinhasDespesasTheme {
+            val darkTheme by app.container.settingsDataStore.darkTheme
+                .collectAsStateWithLifecycle(initialValue = false)
+
+            MinhasDespesasTheme(darkTheme = darkTheme) {
                 var showSplash by remember { mutableStateOf(true) }
                 var isUnlocked by remember { mutableStateOf(false) }
                 var checkedBiometric by remember { mutableStateOf(false) }

@@ -10,7 +10,6 @@ import com.minhasdespesas.app.domain.model.Category
 import com.minhasdespesas.app.domain.usecase.BackupAndExportUseCase
 import com.minhasdespesas.app.domain.usecase.ColumnMapping
 import com.minhasdespesas.app.domain.usecase.ParsedSpreadsheet
-import com.minhasdespesas.app.worker.DueReminderWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,7 +23,7 @@ import java.time.LocalDate
 
 data class AjustesUiState(
     val biometricEnabled: Boolean = false,
-    val remindersEnabled: Boolean = true,
+    val darkTheme: Boolean = false,
     val statusMessage: String? = null,
     val parsedSpreadsheet: ParsedSpreadsheet? = null,
     val reportMes: Int = LocalDate.now().monthValue,
@@ -44,9 +43,9 @@ class AjustesViewModel(
 
     private val _prefsAndCats = combine(
         settingsDataStore.biometricEnabled,
-        settingsDataStore.remindersEnabled,
+        settingsDataStore.darkTheme,
         categoryRepository.observeAll()
-    ) { bio, rem, cats -> Triple(bio, rem, cats) }
+    ) { bio, dark, cats -> Triple(bio, dark, cats) }
 
     val uiState: StateFlow<AjustesUiState> = combine(
         _prefsAndCats,
@@ -56,7 +55,7 @@ class AjustesViewModel(
     ) { prefsCats, msg, sheet, period ->
         AjustesUiState(
             biometricEnabled = prefsCats.first,
-            remindersEnabled = prefsCats.second,
+            darkTheme = prefsCats.second,
             statusMessage = msg,
             parsedSpreadsheet = sheet,
             reportMes = period.first,
@@ -75,14 +74,9 @@ class AjustesViewModel(
         }
     }
 
-    fun setRemindersEnabled(context: Context, enabled: Boolean) {
+    fun setDarkTheme(enabled: Boolean) {
         viewModelScope.launch {
-            settingsDataStore.setRemindersEnabled(enabled)
-            if (enabled) {
-                DueReminderWorker.schedule(context)
-            } else {
-                DueReminderWorker.cancel(context)
-            }
+            settingsDataStore.setDarkTheme(enabled)
         }
     }
 

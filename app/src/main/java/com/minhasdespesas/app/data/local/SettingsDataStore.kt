@@ -25,11 +25,19 @@ class SettingsDataStore(private val context: Context) {
         prefs[keyRemindersEnabled] ?: true
     }
 
+    val darkTheme: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[keyDarkThemeOverride] ?: false
+    }
+
     suspend fun setBiometricEnabled(enabled: Boolean) {
         context.dataStore.edit { it[keyBiometricEnabled] = enabled }
     }
 
     suspend fun setRemindersEnabled(enabled: Boolean) {
         context.dataStore.edit { it[keyRemindersEnabled] = enabled }
+    }
+
+    suspend fun setDarkTheme(enabled: Boolean) {
+        context.dataStore.edit { it[keyDarkThemeOverride] = enabled }
     }
 }
